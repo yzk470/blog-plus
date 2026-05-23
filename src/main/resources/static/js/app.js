@@ -364,7 +364,7 @@ const App = {
             </div>
             ${API.isLoggedIn() ? '' : '<p class="comment-login-hint">请<a href="#/login" data-link>登录</a>后发表评论</p>'}
             <div id="comments-list">
-              ${comments.length === 0 ? '<div class="comments-empty"><div class="empty-icon-wrap">💬</div><p>还没有评论，来写第一条吧</p></div>' : comments.map(c => S.renderComment(c, 0)).join('')}
+              ${comments.length === 0 ? '<div class="comments-empty"><div class="empty-icon-wrap">💬</div><p>还没有评论，来写第一条吧</p></div>' : comments.map(c => S.renderComment(c, 0, a.userId)).join('')}
             </div>
           </section>
         </article>
@@ -376,7 +376,7 @@ const App = {
               <button onclick="App.cancelReply()">取消</button>
             </div>
             <div class="comment-bar-input-row">
-              <textarea id="comment-bar-textarea" placeholder="写下你的想法..." rows="1" onfocus="App.expandCommentBar()" onblur="setTimeout(() => App.collapseCommentBar(), 200)"></textarea>
+              <textarea id="comment-bar-textarea" placeholder="写下你的想法...（Enter发送，Shift+Enter换行）" rows="1" onfocus="App.expandCommentBar()" onblur="setTimeout(() => App.collapseCommentBar(), 200)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();App.submitCommentBar(${a.id})}"></textarea>
               <button onclick="App.submitCommentBar(${a.id})" class="comment-bar-submit">发布</button>
             </div>
           </div>
@@ -821,14 +821,16 @@ const S = {
       '</article>';
   },
 
-  renderComment(c, depth) {
+  renderComment(c, depth, articleAuthorId) {
     const replies = c.replies || [];
     const isMyComment = API.user && API.user.id === c.userId;
+    const isArticleAuthor = c.userId === articleAuthorId;
+    const isAdmin = c.userRole === 1;
     return '<div class="comment-item' + (depth > 0 ? ' comment-nested' : '') + '">' +
       '<div class="comment-user">' +
-        '<div class="comment-avatar' + (c.userRole === 1 ? ' comment-avatar-admin' : '') + '"' + (c.avatar ? ' style="--avatar:url(' + this.esc(c.avatar) + ')"' : '') + '>' + (c.avatar ? '' : this.esc((c.nickname||'?')[0]).toUpperCase()) + '</div>' +
+        '<div class="comment-avatar' + (isArticleAuthor ? ' comment-avatar-admin' : '') + '"' + (c.avatar ? ' style="--avatar:url(' + this.esc(c.avatar) + ')"' : '') + '>' + (c.avatar ? '' : this.esc((c.nickname||'?')[0]).toUpperCase()) + '</div>' +
         '<div class="comment-user-info">' +
-          '<span class="comment-name">' + this.esc(c.nickname||'') + (c.userRole === 1 ? ' <span class="badge admin" style="margin-left:4px;">作者</span>' : '') + '</span>' +
+          '<span class="comment-name">' + this.esc(c.nickname||'') + (isArticleAuthor ? ' <span class="badge admin" style="margin-left:4px;">作者</span>' : '') + '</span>' +
         '</div>' +
       '</div>' +
       (c.replyToNickname ? '<div class="comment-reply-to">↩ 回复 <strong>' + this.esc(c.replyToNickname) + '</strong></div>' : '') +
@@ -842,7 +844,7 @@ const S = {
         (API.isLoggedIn() ? '<button onclick="App.setReply(' + c.id + ',\'' + this.esc(c.nickname||'') + '\')">↩ 回复</button>' : '') +
         (isMyComment || API.isAdmin() ? '<button onclick="App.deleteComment(' + c.id + ')" class="comment-delete-btn">删除</button>' : '') +
       '</div>' +
-      (replies.length ? '<div class="comment-replies">' + replies.map(r => this.renderComment(r, depth+1)).join('') + '</div>' : '') +
+      (replies.length ? '<div class="comment-replies">' + replies.map(r => this.renderComment(r, depth+1, articleAuthorId)).join('') + '</div>' : '') +
       '</div>';
   },
 
