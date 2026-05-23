@@ -329,6 +329,7 @@ button { cursor: pointer; font-family: inherit; }
 .detail-meta .author-avatar {
   width: 44px; height: 44px; border-radius: 50%;
   background-color: var(--accent);
+  background-image: var(--avatar, none);
   background-size: cover; background-position: center;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; color: #fff; font-size: 1rem; flex-shrink: 0;
@@ -493,7 +494,9 @@ body.has-comment-bar .toast-container { bottom: 90px; }
 }
 .comment-user .comment-avatar {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-  background-color: var(--accent-light); background-size: cover; background-position: center;
+  background-color: var(--accent-light);
+  background-image: var(--avatar, none);
+  background-size: cover; background-position: center;
   display: flex; align-items: center;
   justify-content: center; font-weight: 700; color: var(--accent);
   font-size: 0.82rem; font-family: var(--font-heading);

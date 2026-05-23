@@ -318,7 +318,7 @@ const App = {
             <span class="detail-cat">${S.esc(a.categoryName || '未分类')}</span>
             <h1>${S.esc(a.title)}</h1>
             <div class="detail-meta">
-              <div class="author-avatar"${a.avatar ? ` style="background:url(${S.esc(a.avatar)}) center/cover"` : ''}>${a.avatar ? '' : S.esc((a.nickname || '?')[0])}</div>
+              <div class="author-avatar"${a.avatar ? ` style="--avatar:url(${S.esc(a.avatar)})"` : ''}>${a.avatar ? '' : S.esc((a.nickname || '?')[0])}</div>
               <div class="detail-meta-text">
                 <span class="detail-author-name">${S.esc(a.nickname || '未知')}</span>
                 <div class="detail-meta-sub">
@@ -826,7 +826,7 @@ const S = {
     const isMyComment = API.user && API.user.id === c.userId;
     return '<div class="comment-item' + (depth > 0 ? ' comment-nested' : '') + '">' +
       '<div class="comment-user">' +
-        (c.avatar ? '<img src="' + this.esc(c.avatar) + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block" alt="avatar">' : '<div class="comment-avatar' + (c.userRole === 1 ? ' comment-avatar-admin' : '') + '">' + this.esc((c.nickname||'?')[0]).toUpperCase() + '</div>') +
+        '<div class="comment-avatar' + (c.userRole === 1 ? ' comment-avatar-admin' : '') + '"' + (c.avatar ? ' style="--avatar:url(' + this.esc(c.avatar) + ')"' : '') + '>' + (c.avatar ? '' : this.esc((c.nickname||'?')[0]).toUpperCase()) + '</div>' +
         '<div class="comment-user-info">' +
           '<span class="comment-name">' + this.esc(c.nickname||'') + (c.userRole === 1 ? ' <span class="badge admin" style="margin-left:4px;">作者</span>' : '') + '</span>' +
         '</div>' +
