@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月白 · InkLog</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <div class="header-inner">
+    <a href="#/" class="logo" data-link>月白</a>
+    <nav id="main-nav">
+      <a href="#/" data-link class="nav-link active">首页</a>
+      <a href="#/editor" data-link class="nav-link nav-write">写作</a>
+      <span class="nav-spacer"></span>
+      <span id="nav-auth"></span>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#/" data-link>首页</a>
+  <a href="#/editor" data-link>写作</a>
+  <div id="mobile-auth"></div>
+</div>
+
+<!-- Main Content -->
+<main id="app"></main>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <span>月白 InkLog &copy; 2026</span>
+    <span>用文字记录思考</span>
+  </div>
+</footer>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Modal Container -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
