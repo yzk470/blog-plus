@@ -11,6 +11,8 @@ import com.example.blog.service.CategoryService;
 import com.example.blog.vo.CategoryVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public Category create(String name, String description, Integer sort) {
         log.info("新增分类: name={}", name);
         if (categoryMapper.selectCount(new LambdaQueryWrapper<Category>().eq(Category::getName, name)) > 0) {
@@ -42,6 +45,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public Category update(Long id, String name, String description, Integer sort) {
         log.info("修改分类: id={}, name={}", id, name);
         Category category = categoryMapper.selectById(id);
@@ -64,6 +68,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public void delete(Long id) {
         log.info("删除分类: id={}", id);
         Category category = categoryMapper.selectById(id);
@@ -79,6 +84,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @Cacheable(value = "categories", key = "'list'")
     public List<CategoryVO> listWithCount() {
         List<Category> categories = categoryMapper.selectList(
                 new LambdaQueryWrapper<Category>().orderByAsc(Category::getSort)

@@ -14,6 +14,8 @@ import com.example.blog.service.UserService;
 import com.example.blog.vo.CommentVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +35,7 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "comments", key = "#dto.articleId")
     public CommentVO create(Long userId, CommentDTO dto) {
         log.info("发布评论: userId={}, articleId={}", userId, dto.getArticleId());
 
@@ -58,6 +61,7 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "comments", allEntries = true)
     public void delete(Long userId, Long commentId) {
         log.info("删除评论: userId={}, commentId={}", userId, commentId);
         Comment comment = commentMapper.selectById(commentId);
@@ -75,6 +79,7 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
+    @Cacheable(value = "comments", key = "#articleId")
     public List<CommentVO> listByArticle(Long articleId) {
         List<Comment> comments = commentMapper.selectList(
                 new LambdaQueryWrapper<Comment>()
@@ -97,6 +102,7 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "comments", allEntries = true)
     public void like(Long commentId) {
         log.info("点赞评论: commentId={}", commentId);
         Comment comment = commentMapper.selectById(commentId);

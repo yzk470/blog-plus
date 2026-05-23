@@ -52,7 +52,21 @@
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); a=d['data']; print\\('avatar:', a.get\\('avatar','MISSING'\\)\\); print\\('nickname:', a.get\\('nickname','MISSING'\\)\\)\")",
       "PowerShell(try { $res = Invoke-RestMethod -Uri 'http://localhost:8082/api/articles?page=1&size=5' -Method Get; $res.data | Where-Object { $_.avatar } | ForEach-Object { \"id=$\\($_.id\\) avatar=$\\($_.avatar\\) author=$\\($_.nickname\\)\" } } catch { Write-Output \"Error: $_\" })",
       "PowerShell(try { $res = Invoke-RestMethod -Uri 'http://localhost:8082/api/comments/article/1' -Method Get; $res.data | ForEach-Object { \"commentId=$\\($_.id\\) avatar='$\\($_.avatar\\)' userId=$\\($_.userId\\) nickname=$\\($_.nickname\\)\" } } catch { Write-Output \"Error: $_\" })",
-      "Bash(node -c \"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\resources\\\\static\\\\js\\\\app.js\")"
+      "Bash(node -c \"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\resources\\\\static\\\\js\\\\app.js\")",
+      "Bash(cd D:mycodeblog *)",
+      "Bash(Test-Path *)",
+      "Bash(jps -l)",
+      "Bash(java -jar target/blog-1.0.0.jar)",
+      "Bash(Start-Sleep -Seconds 8)",
+      "Bash(Get-Content \"C:\\\\Users\\\\90852\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--mycode-blog\\\\97885d26-115d-4d6f-8924-591ad85227fa\\\\tasks\\\\bwbv0mb8l.output\" -Tail 30)",
+      "Bash(java -jar target/blog-1.0.0.jar --jdbc.password=yzk83567786)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "Bash(redis-cli FLUSHALL *)",
+      "Bash(mvn clean *)",
+      "Bash(redis-cli KEYS \"categories*\")",
+      "Bash(redis-cli KEYS \"articles*\")",
+      "Bash(redis-cli KEYS \"articleDetail*\")",
+      "Bash(redis-cli KEYS \"tags*\")"
     ]
   }
 }

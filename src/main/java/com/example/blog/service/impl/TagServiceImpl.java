@@ -11,6 +11,8 @@ import com.example.blog.service.TagService;
 import com.example.blog.vo.TagVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "tags", allEntries = true)
     public Tag create(String name) {
         log.info("新增标签: name={}", name);
         if (tagMapper.selectCount(new LambdaQueryWrapper<Tag>().eq(Tag::getName, name)) > 0) {
@@ -40,6 +43,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "tags", allEntries = true)
     public void delete(Long id) {
         log.info("删除标签: id={}", id);
         if (tagMapper.selectById(id) == null) {
@@ -51,6 +55,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    @Cacheable(value = "tags", key = "'list'")
     public List<TagVO> listWithCount() {
         List<Tag> tags = tagMapper.selectList(
                 new LambdaQueryWrapper<Tag>().orderByDesc(Tag::getCreateTime)
@@ -66,6 +71,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    @Cacheable(value = "tags", key = "'hot-'+#limit")
     public List<TagVO> hotTags(int limit) {
         List<TagVO> all = listWithCount();
         return all.stream()

@@ -17,6 +17,8 @@ import com.example.blog.vo.ArticleDetailVO;
 import com.example.blog.vo.ArticleVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +44,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true)
     public ArticleVO create(Long userId, ArticleSaveDTO dto) {
         log.info("发布文章: userId={}, title={}", userId, dto.getTitle());
 
@@ -73,6 +76,10 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.Caching(evict = {
+            @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true),
+            @CacheEvict(value = "articleDetail", key = "#id")
+    })
     public ArticleVO update(Long userId, Long id, ArticleSaveDTO dto) {
         log.info("修改文章: userId={}, articleId={}", userId, id);
 
@@ -113,6 +120,10 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.Caching(evict = {
+            @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true),
+            @CacheEvict(value = "articleDetail", key = "#id")
+    })
     public void delete(Long userId, Long id) {
         log.info("删除文章: userId={}, articleId={}", userId, id);
         Article article = articleMapper.selectById(id);
@@ -129,6 +140,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Cacheable(value = "articleDetail", key = "#id", unless = "#result == null")
     public ArticleDetailVO detail(Long id) {
         log.info("查看文章详情: articleId={}", id);
         Article article = articleMapper.selectById(id);
@@ -157,6 +169,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Cacheable(value = "articles", key = "#page+'-'+#size+'-'+#sort+'-'+#categoryId+'-'+#tagId")
     public Page<ArticleVO> page(long page, long size, String sort, Long categoryId, Long tagId) {
         LambdaQueryWrapper<Article> wrapper = new LambdaQueryWrapper<Article>()
                 .eq(Article::getStatus, 1);
@@ -192,6 +205,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Cacheable(value = "search", key = "#keyword+'-'+#page+'-'+#size")
     public Page<ArticleVO> search(String keyword, long page, long size) {
         log.info("搜索文章: keyword={}, page={}, size={}", keyword, page, size);
 
@@ -208,6 +222,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @CacheEvict(value = "articleDetail", key = "#articleId")
     public void like(Long userId, Long articleId) {
         log.info("点赞文章: userId={}, articleId={}", userId, articleId);
         String key = ARTICLE_LIKE_KEY + articleId;
@@ -221,6 +236,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @CacheEvict(value = "articleDetail", key = "#articleId")
     public void unlike(Long userId, Long articleId) {
         log.info("取消点赞: userId={}, articleId={}", userId, articleId);
         String key = ARTICLE_LIKE_KEY + articleId;
@@ -238,6 +254,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Cacheable(value = "hotArticles", key = "#limit")
     public List<ArticleVO> hotArticles(int limit) {
         // 先从Redis获取（ZSet已按score倒序排列）
         Set<Object> cached = redisUtil.zReverseRange(HOT_ARTICLES_KEY, 0, limit - 1);

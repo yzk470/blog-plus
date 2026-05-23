@@ -14,6 +14,8 @@ import com.example.blog.vo.LoginVO;
 import com.example.blog.vo.UserVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,6 +89,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Cacheable(value = "users", key = "#userId")
     public UserVO getCurrentUser(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
@@ -97,6 +100,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "users", key = "#userId")
     public void updateInfo(Long userId, UserUpdateDTO dto) {
         log.info("修改用户信息: userId={}", userId);
         User user = userMapper.selectById(userId);
@@ -112,6 +116,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "users", key = "#userId")
     public void updatePassword(Long userId, PasswordDTO dto) {
         log.info("修改密码: userId={}", userId);
         User user = userMapper.selectById(userId);
@@ -148,6 +153,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "users", key = "#id")
     public void adminUpdateUserStatus(Long id, Integer status) {
         log.info("管理员修改用户状态: userId={}, status={}", id, status);
         User user = userMapper.selectById(id);
