@@ -46,6 +46,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true)
     public ArticleVO create(Long userId, ArticleSaveDTO dto) {
+//        log.info("发布文章: userId={}, title={}", userId, dto.getTitle());
         log.info("发布文章: userId={}, title={}", userId, dto.getTitle());
 
         Article article = new Article();

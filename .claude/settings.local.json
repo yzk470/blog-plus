@@ -66,7 +66,14 @@
       "Bash(redis-cli KEYS \"categories*\")",
       "Bash(redis-cli KEYS \"articles*\")",
       "Bash(redis-cli KEYS \"articleDetail*\")",
-      "Bash(redis-cli KEYS \"tags*\")"
+      "Bash(redis-cli KEYS \"tags*\")",
+      "PowerShell($content = Get-Content \"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\java\\\\com\\\\example\\\\blog\\\\service\\\\impl\\\\ArticleServiceImpl.java\" -Encoding UTF8; $line29 = $content[28]; Write-Host \"Line 29: [$line29]\"; Write-Host \"Chars: \"; for \\($i = 0; $i -lt $line29.Length; $i++\\) { Write-Host \"  [$i] '$\\($line29[$i]\\)' = 0x$\\([int]$line29[$i].ToString\\('X4'\\)\\)\" })",
+      "PowerShell($content = Get-Content \"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\java\\\\com\\\\example\\\\blog\\\\service\\\\impl\\\\ArticleServiceImpl.java\" -Encoding UTF8; $line19 = $content[18]; Write-Host \"Line 19: [$line19]\"; for \\($i = 0; $i -lt $line19.Length; $i++\\) { $char = $line19[$i]; $code = [int]$char; Write-Host \"  [$i] '$char' = $code\" })",
+      "PowerShell($bytes = [System.IO.File]::ReadAllBytes\\(\"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\java\\\\com\\\\example\\\\blog\\\\service\\\\impl\\\\ArticleServiceImpl.java\"\\); Write-Host \"First 10 bytes \\(check BOM\\):\"; for \\($i = 0; $i -lt [Math]::Min\\(10, $bytes.Length\\); $i++\\) { Write-Host \"  byte[$i] = $\\($bytes[$i]\\) \\(0x$\\($bytes[$i].ToString\\('X2'\\)\\)\\)\" }; $content = Get-Content \"D:\\\\mycode\\\\blog\\\\src\\\\main\\\\java\\\\com\\\\example\\\\blog\\\\service\\\\impl\\\\ArticleServiceImpl.java\" -Encoding UTF8; $line29 = $content[28]; Write-Host \"`nLine 29: [$line29]\"; for \\($i = 0; $i -lt $line29.Length; $i++\\) { $code = [int]$line29[$i]; Write-Host \"  [$i] '$\\($line29[$i]\\)' = U+$\\($code.ToString\\('X4'\\)\\)\" })",
+      "Bash(Select-Object -Last 30)",
+      "PowerShell(mvn compile *)",
+      "PowerShell(mvn clean *)",
+      "PowerShell(mvn dependency:tree *)"
     ]
   }
 }
