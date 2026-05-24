@@ -149,4 +149,6 @@ INSERT INTO `category` (`name`, `description`, `sort`) VALUES
 -- Insert default tags
 INSERT INTO `tag` (`name`) VALUES
 ('Java'), ('SpringBoot'), ('MyBatis'), ('Redis'), ('MySQL'),
-('前端'), ('后端'), ('数据库'), ('工具'), ('杂谈');
+('前端'), ('后端'), ('数据库'), ('工具'), ('杂谈'),
+('Agent'), ('Tool'), ('Memory'), ('MCP'), ('Prompt'),
+('Workflow'), ('LLM'), ('RAG'), ('FunctionCall'), ('多模态');

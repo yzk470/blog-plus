@@ -9,6 +9,7 @@ import com.example.blog.entity.*;
 import com.example.blog.mapper.ArticleMapper;
 import com.example.blog.mapper.ArticleTagMapper;
 import com.example.blog.mapper.CategoryMapper;
+import com.example.blog.mapper.CommentMapper;
 import com.example.blog.mapper.TagMapper;
 import com.example.blog.service.ArticleService;
 import com.example.blog.service.UserService;
@@ -33,6 +34,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     private final ArticleMapper articleMapper;
     private final ArticleTagMapper articleTagMapper;
+    private final CommentMapper commentMapper;
     private final CategoryMapper categoryMapper;
     private final TagMapper tagMapper;
     private final UserService userService;
@@ -46,8 +48,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true)
     public ArticleVO create(Long userId, ArticleSaveDTO dto) {
-//        log.info("发布文章: userId={}, title={}", userId, dto.getTitle());
         log.info("发布文章: userId={}, title={}", userId, dto.getTitle());
+
+        User user = userService.getById(userId);
+        if (user == null || user.getRole() != 1) {
+            throw new BusinessException(403, "仅管理员可发布文章");
+        }
 
         Article article = new Article();
         article.setTitle(dto.getTitle());
@@ -123,7 +129,8 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     @org.springframework.cache.annotation.Caching(evict = {
             @CacheEvict(value = {"articles", "hotArticles"}, allEntries = true),
-            @CacheEvict(value = "articleDetail", key = "#id")
+            @CacheEvict(value = "articleDetail", key = "#id"),
+            @CacheEvict(value = "comments", key = "#id")
     })
     public void delete(Long userId, Long id) {
         log.info("删除文章: userId={}, articleId={}", userId, id);
@@ -132,8 +139,12 @@ public class ArticleServiceImpl implements ArticleService {
             throw new BusinessException("文章不存在");
         }
         if (!article.getUserId().equals(userId)) {
-            throw new BusinessException(403, "只能删除自己的文章");
+            User user = userService.getById(userId);
+            if (user == null || user.getRole() != 1) {
+                throw new BusinessException(403, "只能删除自己的文章");
+            }
         }
+        commentMapper.delete(new LambdaQueryWrapper<Comment>().eq(Comment::getArticleId, id));
         articleMapper.deleteById(id);
         articleTagMapper.delete(new LambdaQueryWrapper<ArticleTag>().eq(ArticleTag::getArticleId, id));
         redisUtil.delete(HOT_ARTICLES_KEY);

@@ -596,7 +596,7 @@ const App = {
         bio: document.getElementById('prof-bio').value.trim(),
         avatar: document.getElementById('prof-avatar').value.trim()
       });
-      if (API.user) { API.user.nickname = document.getElementById('prof-nickname').value.trim(); API.user.bio = document.getElementById('prof-bio').value.trim(); localStorage.setItem('user', JSON.stringify(API.user)); }
+      if (API.user) { API.user.nickname = document.getElementById('prof-nickname').value.trim(); API.user.bio = document.getElementById('prof-bio').value.trim(); API.user.avatar = document.getElementById('prof-avatar').value.trim(); localStorage.setItem('user', JSON.stringify(API.user)); }
       Toast.show('信息已更新', 'success');
       this.renderHeader();
     } catch(e) { Toast.show(e.message, 'error'); }

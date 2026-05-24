@@ -14,12 +14,16 @@ import com.example.blog.vo.LoginVO;
 import com.example.blog.vo.UserVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -31,6 +35,9 @@ public class UserServiceImpl implements UserService {
     private final JwtUtil jwtUtil;
     private final RedisUtil redisUtil;
     private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDir;
 
     @Override
     @Transactional
@@ -107,9 +114,23 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new BusinessException("用户不存在");
         }
-        if (dto.getNickname() != null) user.setNickname(dto.getNickname());
-        if (dto.getAvatar() != null) user.setAvatar(dto.getAvatar());
-        if (dto.getBio() != null) user.setBio(dto.getBio());
+        if (dto.getNickname() != null && !dto.getNickname().isBlank()) user.setNickname(dto.getNickname());
+        if (dto.getAvatar() != null) {
+            String newAvatar = dto.getAvatar().isBlank() ? null : dto.getAvatar();
+            String oldAvatar = user.getAvatar();
+            user.setAvatar(newAvatar);
+            if (oldAvatar != null && oldAvatar.startsWith("/uploads/")
+                    && !oldAvatar.equals(newAvatar)) {
+                try {
+                    Path oldFile = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(oldAvatar.substring(9));
+                    Files.deleteIfExists(oldFile);
+                    log.info("已删除旧头像文件: {}", oldFile);
+                } catch (Exception e) {
+                    log.warn("删除旧头像文件失败: {}", e.getMessage());
+                }
+            }
+        }
+        if (dto.getBio() != null) user.setBio(dto.getBio().isBlank() ? null : dto.getBio());
         userMapper.updateById(user);
         log.info("修改用户信息成功: userId={}", userId);
     }

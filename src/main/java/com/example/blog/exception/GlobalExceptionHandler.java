@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
@@ -50,6 +51,13 @@ public class GlobalExceptionHandler {
     public Result<?> handleDataAccessException(DataAccessException e, HttpServletRequest request) {
         log.error("[DataAccessException] URI: {} {}", request.getMethod(), request.getRequestURI(), e);
         return Result.error("数据库操作异常，请稍后重试");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result<?> handleNoResourceFound(NoResourceFoundException e, HttpServletRequest request) {
+        log.debug("[NoResourceFound] URI: {} {}", request.getMethod(), request.getRequestURI());
+        return Result.notFound("资源不存在");
     }
 
     @ExceptionHandler(Exception.class)

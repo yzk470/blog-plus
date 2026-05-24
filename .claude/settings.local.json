@@ -73,7 +73,8 @@
       "Bash(Select-Object -Last 30)",
       "PowerShell(mvn compile *)",
       "PowerShell(mvn clean *)",
-      "PowerShell(mvn dependency:tree *)"
+      "PowerShell(mvn dependency:tree *)",
+      "PowerShell(D:\\\\mycode\\\\blog\\\\mvnw.cmd compile -q)"
     ]
   }
 }
